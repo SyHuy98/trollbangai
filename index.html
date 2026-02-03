@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Có câu hỏi dành cho em ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* Hiệu ứng trái tim bay */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            50% { transform: translateY(-20px) rotate(10deg); opacity: 0.8; }
+        }
+
+        .hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 30px;
+            animation: float 3s infinite;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-size: 16px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+            line-height: 1.4;
+        }
+
+        .meme-container {
+            margin: 20px 0;
+            max-width: 100%;
+        }
+
+        .meme-container img {
+            max-width: 300px;
+            width: 100%;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+            position: relative;
+            min-height: 100px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 18px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #btnYes {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        #btnYes:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        #btnNo {
+            background: #ff6b6b;
+            color: white;
+            position: absolute;
+            transition: all 0.2s ease;
+        }
+
+        #btnNo:hover {
+            background: #ee5a52;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .popup.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .popup h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .popup button {
+            margin-top: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            button {
+                padding: 12px 30px;
+                font-size: 16px;
+            }
+
+            .meme-container img {
+                max-width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Trái tim bay -->
+    <div class="hearts" id="hearts"></div>
+
+    <!-- Container chính -->
+    <div class="container" id="mainContainer">
+        <div class="question-number" id="questionNumber">Câu hỏi 1/5</div>
+        <h1 id="question">Em có yêu anh không? 💕</h1>
+        <div class="meme-container hidden" id="memeContainer">
+            <img id="memeImage" src="" alt="Meme">
+        </div>
+        <div class="buttons" id="buttonsContainer">
+            <button id="btnYes">Có ❤️</button>
+            <button id="btnNo">Không 😢</button>
+        </div>
+    </div>
+
+    <!-- Popup kết thúc -->
+    <div class="overlay" id="overlay"></div>
+    <div class="popup" id="popup">
+        <h2>Yêu anh mà! 😤</h2>
+        <div class="meme-container">
+            <img src="meme5.png" alt="Đại ca xin bớt giận" style="max-width: 250px;">
+        </div>
+        <p style="margin-top: 20px; color: #666; font-size: 18px;">
+            Đùa thôi em! Anh đi chơi game đây nhaaaa! 🎮😘
+        </p>
+        <button onclick="window.location.reload()">Chơi lại 🔄</button>
+    </div>
+
+    <script>
+        // Tạo trái tim bay
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts');
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.top = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 3 + 's';
+                heartsContainer.appendChild(heart);
+            }
+        }
+
+        createHearts();
+
+        // Danh sách câu hỏi
+        const questions = [
+            {
+                text: "Em có yêu anh không? 💕",
+                meme: null
+            },
+            {
+                text: "Anh đẹp trai mấy điểm? 😎",
+                meme: "meme2.png" // 9,5 điểm
+            },
+            {
+                text: "Em có nhớ anh không? 🥺",
+                meme: null
+            },
+            {
+                text: "Hôm nay em có vui không? 😊",
+                meme: "meme1.png" // như thế là khum đc zòi
+            },
+            {
+                text: "Tối nay anh có thể chơi game được không? 🎮",
+                meme: "meme4.png" // Đùa tí làm gì căng
+            }
+        ];
+
+        let currentQuestion = 0;
+        let noButtonScale = 1;
+        let yesButtonScale = 1;
+        let noButtonClickCount = 0;
+
+        const questionEl = document.getElementById('question');
+        const questionNumberEl = document.getElementById('questionNumber');
+        const btnYes = document.getElementById('btnYes');
+        const btnNo = document.getElementById('btnNo');
+        const memeContainer = document.getElementById('memeContainer');
+        const memeImage = document.getElementById('memeImage');
+        const buttonsContainer = document.getElementById('buttonsContainer');
+
+        // Hàm hiển thị meme
+        function showMeme(memePath) {
+            if (memePath) {
+                memeImage.src = memePath;
+                memeContainer.classList.remove('hidden');
+            } else {
+                memeContainer.classList.add('hidden');
+            }
+        }
+
+        // Hàm chuyển câu hỏi
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                questionNumberEl.textContent = `Câu hỏi ${currentQuestion + 1}/${questions.length}`;
+                questionEl.textContent = questions[currentQuestion].text;
+                showMeme(questions[currentQuestion].meme);
+                
+                // Reset button sizes
+                noButtonScale = 1;
+                yesButtonScale = 1;
+                noButtonClickCount = 0;
+                btnYes.style.transform = 'scale(1)';
+                btnNo.style.transform = 'scale(1)';
+                btnNo.style.position = 'absolute';
+                btnNo.style.left = '50%';
+                btnNo.style.top = '0';
+                btnNo.style.transform = 'translateX(-100%)';
+            } else {
+                showFinalPopup();
+            }
+        }
+
+        // Button Có được click
+        btnYes.addEventListener('click', () => {
+            nextQuestion();
+        });
+
+        // Button Không - chạy trốn
+        btnNo.addEventListener('mouseenter', moveNoButton);
+        btnNo.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        btnNo.addEventListener('click', (e) => {
+            e.preventDefault();
+            noButtonClickCount++;
+            
+            // Hiển thị meme "Hông bé ơi" khi cố bấm Không
+            if (noButtonClickCount === 3) {
+                memeImage.src = 'meme3.png';
+                memeContainer.classList.remove('hidden');
+            }
+            
+            moveNoButton();
+        });
+
+        function moveNoButton() {
+            const container = buttonsContainer.getBoundingClientRect();
+            const button = btnNo.getBoundingClientRect();
+            
+            // Tăng kích thước button Có
+            yesButtonScale *= 1.3;
+            btnYes.style.transform = `scale(${yesButtonScale})`;
+            
+            // Random vị trí mới cho button Không
+            const maxX = container.width - button.width;
+            const maxY = container.height - button.height;
+            
+            const newX = Math.random() * maxX;
+            const newY = Math.random() * maxY;
+            
+            btnNo.style.left = newX + 'px';
+            btnNo.style.top = newY + 'px';
+            btnNo.style.transform = 'none';
+        }
+
+        // Hiển thị popup cuối
+        function showFinalPopup() {
+            document.getElementById('overlay').classList.add('show');
+            document.getElementById('popup').classList.add('show');
+        }
+    </script>
+</body>
+</html>
